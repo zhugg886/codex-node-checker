@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codex 网络节点体检</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141d31;--line:#263550;--muted:#9aabc4;--text:#edf4ff;--blue:#6aa9ff;--green:#39d6a0;--yellow:#ffd166;--red:#ff7373}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#17284a 0,transparent 45%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1050px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap}
+h1{font-size:clamp(26px,4vw,38px);margin:4px 0}.sub,.muted{color:var(--muted)}.tag{border:1px solid #36527a;border-radius:99px;padding:5px 11px;color:#b9d5ff;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}.card{background:linear-gradient(145deg,#17233a,#111a2b);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
+.card h2{font-size:16px;margin:0 0 13px}.wide{grid-column:1/-1}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#0c1526;border:1px solid #263650;border-radius:12px;padding:13px}.stat b{display:block;font-size:22px;margin-top:4px;overflow-wrap:anywhere}.label{font-size:12px;color:var(--muted)}
+button{background:var(--blue);color:#071326;border:0;border-radius:10px;padding:11px 17px;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
+input{width:100%;background:#0b1425;color:var(--text);border:1px solid #344763;border-radius:9px;padding:11px;margin:7px 0 12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.secondary{background:#253650;color:#e8f1ff}.result{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #263550;padding:9px 0}.result:last-child{border:0}.status{font-weight:700}.ok{color:var(--green)}.warn{color:var(--yellow)}.bad{color:var(--red)}
+.progress{height:8px;background:#25334a;border-radius:9px;overflow:hidden;margin:9px 0}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#4d8dff,#39d6a0)}
+small{color:var(--muted)}.note{border-left:3px solid var(--yellow);padding:9px 12px;background:#211f1a;border-radius:7px;color:#e9d8a5;font-size:13px}
+footer{margin-top:20px;color:var(--muted);font-size:12px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body><main>
+<div class="top"><div><div class="tag">LOCAL WEB DIAGNOSTIC · V1.0</div><h1>网络节点体检中心</h1><div class="sub">检查当前浏览器实际使用的出口网络，以及 Codex 相关连接</div></div><button id="run">开始检测</button></div>
+<div class="grid">
+<section class="card"><h2>当前出口 IP</h2><div class="stats">
+<div class="stat"><span class="label">公网 IP</span><b id="ip">—</b></div>
+<div class="stat"><span class="label">国家 / 地区</span><b id="country">—</b></div>
+<div class="stat"><span class="label">城市</span><b id="city">—</b></div></div>
+<div class="result"><span>运营商 / ASN</span><span id="isp">—</span></div><div class="result"><span>组织 / 网络</span><span id="org">—</span></div><div class="result"><span>时区</span><span id="timezone">—</span></div></section>
+<section class="card"><h2>节点属性识别</h2>
+<div class="result"><span>网络类型</span><span id="type" class="status">待检测</span></div>
+<div class="result"><span>VPN / Proxy / Tor 标记</span><span id="proxy">待检测</span></div>
+<div class="result"><span>机房 / Hosting 标记</span><span id="hosting">待检测</span></div>
+<p class="muted" style="font-size:12px">类型判断来自公开 IP 情报数据，可能误判；无法仅凭 IP 可靠证明是家庭宽带。</p></section>
+<section class="card wide"><h2>Codex 连接检查</h2><div id="checks">
+<div class="result"><span>chatgpt.com HTTPS</span><span>未检测</span></div>
+<div class="result"><span>auth.openai.com HTTPS</span><span>未检测</span></div>
+<div class="result"><span>api.openai.com HTTPS</span><span>未检测</span></div>
+<div class="result"><span>Codex WebSocket 握手</span><span>未检测</span></div>
+</div><small>浏览器跨域限制可能导致个别 HTTPS 项目显示“无法判定”，不等于网络一定不通。</small></section>
+<section class="card"><h2>网络性能</h2><div class="stats">
+<div class="stat"><span class="label">延迟估算</span><b id="latency">—</b></div>
+<div class="stat"><span class="label">下载速度</span><b id="download">—</b></div>
+<div class="stat"><span class="label">抖动估算</span><b id="jitter">—</b></div></div><div class="progress"><span id="bar"></span></div><small id="speednote">点击开始检测进行小流量测速。速度受测试服务器、浏览器和网络状况影响。</small></section>
+<section class="card"><h2>查询指定 IP</h2><p class="muted">输入一个 IP，只查询归属地和网络类型；不会测试该 IP 的真实连通速度。</p><input id="lookup" placeholder="例如 1.1.1.1"><button class="secondary" id="lookupBtn">查询 IP</button><div id="lookupResult" class="muted" style="margin-top:10px"></div></section>
+<section class="card"><h2>检测说明</h2><div class="note">本网页只能检测当前浏览器的网络出口。网页不能直接读取 Windows 代理设置，也不能在浏览器里替你切换多个代理节点。</div><p class="muted" style="font-size:13px">如需逐个测试代理订阅中的节点，需要配合本机代理客户端/API 或 Windows 辅助脚本；请勿把代理账号密码或订阅链接粘贴到网页。</p></section>
+</div>
+<footer>隐私提示：检测请求会访问第三方 IP 情报及测速服务。IP 查询由 ipwho.is 提供；测速使用 Cloudflare 测试端点。不要在公共电脑上运行。</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function set(id,v){$(id).textContent=v??'—'}
+function row(name,status,detail=''){
+ return `<div class="result"><span>${esc(name)}</span><span class="status ${status==='通过'?'ok':status==='失败'?'bad':'warn'}">${esc(status)}${detail?' · '+esc(detail):''}</span></div>`;
+}
+async function timedFetch(url,timeout=7000){
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);
+ try{return await fetch(url,{mode:'cors',cache:'no-store',signal:c.signal})}finally{clearTimeout(t)}
+}
+async function getIP(){
+ const r=await timedFetch('https://ipwho.is/');const d=await r.json();
+ if(!d.success)throw Error(d.message||'IP 查询失败');
+ set('ip',d.ip);set('country',`${d.country||'—'} (${d.country_code||'—'})`);set('city',d.city||'—');
+ set('isp',d.connection?.isp||'—');set('org',d.connection?.org||d.connection?.asn||'—');set('timezone',d.timezone?.id||'—');
+ const c=d.connection||{},s=JSON.stringify(d).toLowerCase();
+ const isHosting=/hosting|datacenter|data center|cloud|server/.test((c.org||'')+' '+(c.isp||''));
+ const isProxy=/vpn|proxy|tor|relay/.test(s);
+ set('type',isHosting?'疑似机房 / 云服务':isProxy?'疑似代理 / VPN':'普通网络或未知');
+ $('type').className='status '+(isHosting||isProxy?'warn':'ok');
+ set('proxy',isProxy?'检测到相关标记':'未发现明确标记');set('hosting',isHosting?'疑似 Hosting':'未发现明确标记');
+ return d;
+}
+async function testHttps(host){
+ const start=performance.now();
+ try{
+  await timedFetch(`https://${host}/cdn-cgi/trace`,5000);
+  return {status:'通过',detail:Math.round(performance.now()-start)+' ms'};
+ }catch(e){return {status:'无法判定',detail:e.name==='AbortError'?'超时':'浏览器跨域/连接限制'};}
+}
+function testWS(){
+ return new Promise(resolve=>{
+  let done=false;const finish=v=>{if(done)return;done=true;try{ws.close()}catch{}resolve(v)};
+  let ws;const timer=setTimeout(()=>finish({status:'无法判定',detail:'握手超时'}),6500);
+  try{
+   ws=new WebSocket('wss://chatgpt.com/');
+   ws.onopen=()=>{clearTimeout(timer);finish({status:'通过',detail:'WebSocket 已建立'})};
+   ws.onerror=()=>{clearTimeout(timer);finish({status:'无法判定',detail:'服务端可能要求认证或浏览器拦截'})};
+   ws.onclose=e=>{clearTimeout(timer);finish({status:e.code===1000?'通过':'无法判定',detail:'关闭码 '+e.code})};
+  }catch(e){clearTimeout(timer);finish({status:'失败',detail:e.message})}
+ });
+}
+async function speed(){
+ const samples=[];
+ for(let i=0;i<4;i++){const t=performance.now();try{await timedFetch('https://www.cloudflare.com/cdn-cgi/trace?cb='+Math.random(),6000);samples.push(performance.now()-t)}catch{}}
+ if(samples.length){const avg=samples.reduce((a,b)=>a+b,0)/samples.length;set('latency',Math.round(avg)+' ms');set('jitter',Math.round(Math.max(...samples)-Math.min(...samples))+' ms')}else{set('latency','无法测量');set('jitter','—')}
+ const bytes=8*1024*1024,start=performance.now();
+ try{
+  const r=await timedFetch('https://speed.cloudflare.com/__down?bytes='+bytes,18000);if(!r.ok)throw Error('测速端点不可用');
+  const blob=await r.blob(),sec=(performance.now()-start)/1000,mbps=blob.size*8/sec/1e6;
+  set('download',mbps.toFixed(1)+' Mbps');$('bar').style.width=Math.min(100,mbps/300*100)+'%';
+  set('speednote','下载测速约 '+(blob.size/1048576).toFixed(1)+' MB；仅为本次浏览器到测速服务器的结果。');
+ }catch{set('download','失败');set('speednote','测速失败，可能是跨域、网络限制或测速服务器不可用。')}
+}
+$('run').onclick=async()=>{
+ $('run').disabled=true;$('run').textContent='检测中…';
+ $('checks').innerHTML=['chatgpt.com HTTPS','auth.openai.com HTTPS','api.openai.com HTTPS','Codex WebSocket 握手'].map(x=>row(x,'检测中')).join('');
+ try{await getIP()}catch(e){set('ip','查询失败');set('country',e.message)}
+ const hosts=['chatgpt.com','auth.openai.com','api.openai.com'];
+ const results=await Promise.all(hosts.map(testHttps));const ws=await testWS();
+ $('checks').innerHTML=hosts.map((h,i)=>row(h+' HTTPS',results[i].status,results[i].detail)).join('')+row('Codex WebSocket 握手',ws.status,ws.detail);
+ await speed();$('run').disabled=false;$('run').textContent='重新检测';
+};
+$('lookupBtn').onclick=async()=>{
+ const ip=$('lookup').value.trim();if(!ip){$('lookupResult').textContent='请先输入 IP';return}
+ $('lookupResult').textContent='查询中…';
+ try{const r=await timedFetch('https://ipwho.is/'+encodeURIComponent(ip));const d=await r.json();if(!d.success)throw Error(d.message||'查询失败');
+ const c=d.connection||{};$('lookupResult').innerHTML=`国家：${esc(d.country)}<br>城市：${esc(d.city)}<br>运营商：${esc(c.isp)}<br>组织：${esc(c.org)}<br>ASN：${esc(c.asn)}<br>类型提示：${/hosting|cloud|server/i.test((c.org||'')+' '+(c.isp||''))?'疑似机房':'数据库未显示明确机房标记'}`;
+ }catch(e){$('lookupResult').textContent='查询失败：'+e.message}
+};
+</script></body></html>
