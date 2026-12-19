@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<title>Codex 网络节点体检中心 V1.2</title>
+<style>
+:root{color-scheme:dark;--bg:#09111f;--panel:#121e31;--line:#293b56;--muted:#9aabc4;--text:#edf4ff;--blue:#70adff;--green:#39d6a0;--yellow:#ffd166;--red:#ff7373}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1a3157 0,transparent 45%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:1100px;margin:auto;padding:24px 16px 60px}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}h1{font-size:clamp(26px,4vw,38px);margin:5px 0}.sub,.muted,small{color:var(--muted)}.tag{display:inline-block;border:1px solid #36527a;border-radius:99px;padding:5px 11px;color:#b9d5ff;font-size:12px}.tabs{display:flex;gap:8px;margin:22px 0 14px;flex-wrap:wrap}.tab,button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}.tab{background:#1c2b42;color:#dceaff}.tab.active,button.primary{background:var(--blue);color:#071326}.tabpane{display:none}.tabpane.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:linear-gradient(145deg,#17243a,#111a2b);border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}.wide{grid-column:1/-1}.card h2{font-size:16px;margin:0 0 13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#0b1526;border:1px solid #263650;border-radius:12px;padding:12px;min-width:0}.stat b{display:block;font-size:21px;margin-top:4px;overflow-wrap:anywhere}.label{font-size:12px;color:var(--muted)}.result{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #263550;padding:9px 0}.result:last-child{border:0}.status{font-weight:700;text-align:right}.ok{color:var(--green)}.warn{color:var(--yellow)}.bad{color:var(--red)}button{background:#2a3d59;color:#e8f1ff}button:disabled{opacity:.5;cursor:wait}input,select{width:100%;background:#0b1425;color:var(--text);border:1px solid #344763;border-radius:9px;padding:11px;margin:6px 0 12px}.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.progress{height:8px;background:#25334a;border-radius:9px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#4d8dff,#39d6a0);transition:width .2s}.note{border-left:3px solid var(--yellow);padding:9px 12px;background:#211f1a;border-radius:7px;color:#e9d8a5;font-size:13px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #293b56;white-space:nowrap}th{color:#b9cbe4}.pill{display:inline-block;padding:2px 8px;border-radius:99px;background:#203a35;color:#71e2b7;font-size:12px}footer{margin-top:20px;font-size:12px;color:var(--muted)}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.stats{grid-template-columns:1fr 1fr}.result{align-items:flex-start}.status{max-width:58%;overflow-wrap:anywhere}}
+
+/* ===== 解锁测试局部样式（与全局深色主题一致） ===== */
+.unlock-app{background:linear-gradient(145deg,#17243a,#111a2b);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:16px}
+.unlock-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.unlock-title{font-size:20px;font-weight:800;color:var(--text)}
+.unlock-btn-all{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;background:var(--blue);color:#071326;padding:9px 14px;font-size:14px;font-weight:700;cursor:pointer}
+.unlock-btn-all:disabled{opacity:.65;cursor:wait}
+.unlock-btn-all svg{width:16px;height:16px}
+.unlock-btn-all.loading svg,.unlock-icon-btn.loading svg{animation:unlock-spin .9s linear infinite}
+.unlock-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.unlock-card{background:#0b1526;border:1px solid #263650;border-radius:10px;padding:14px 14px 10px;min-width:0;box-shadow:0 1px 2px rgba(15,23,42,.3)}
+.unlock-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.unlock-card-name{font-size:15px;font-weight:800;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.unlock-icon-btn{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid #344763;background:#12203a;color:var(--blue);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.unlock-icon-btn:disabled{opacity:.55;cursor:wait}
+.unlock-icon-btn svg{width:17px;height:17px}
+.unlock-status-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;min-height:28px}
+.unlock-badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
+.unlock-badge .u-ico{width:15px;height:15px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;line-height:1;border:1.5px solid rgba(255,255,255,.9)}
+.unlock-badge.ok{background:#16a34a}
+.unlock-badge.no{background:#dc2626}
+.unlock-badge.fail{background:#d9534f}
+.unlock-badge.testing{background:#475569}
+.unlock-badge.idle{background:#64748b}
+.unlock-badge.idle .u-ico{border:0}
+.unlock-region{display:inline-flex;align-items:center;gap:5px;border:1px solid #344763;background:#12203a;color:#9ecbff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.unlock-region-dot{width:8px;height:8px;border-radius:50%;background:#70adff;display:inline-block}
+.unlock-sep{border:0;border-top:1px dashed #293b56;margin:12px 0 6px}
+.unlock-time{text-align:right;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;min-height:18px}
+.unlock-footer{margin-top:14px;color:var(--muted);font-size:12px;line-height:1.6;background:#0b1526;border:1px solid #263650;border-radius:8px;padding:10px 12px}
+@keyframes unlock-spin{to{transform:rotate(360deg)}}
+@media(max-width:900px){.unlock-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.unlock-app{padding:12px}.unlock-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.unlock-card{padding:12px 12px 8px}.unlock-card-name{font-size:14px}.unlock-badge{font-size:12px;padding:3px 8px}}
+@media(max-width:380px){.unlock-grid{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<header class="top"><div><span class="tag">LOCAL WEB DIAGNOSTIC · V1.2</span><h1>网络节点体检中心</h1><div class="sub">浏览器当前出口检测 + 服务解锁测试 + Windows 代理节点检测</div></div><span class="pill">V1.2 聚合版</span></header>
+<nav class="tabs">
+  <button class="tab active" data-tab="browser">浏览器检测</button>
+  <button class="tab" data-tab="unlock">解锁测试</button>
+  <button class="tab" data-tab="windows">Windows 节点检测</button>
+</nav>
+
+<section id="browser" class="tabpane active"><div class="grid">
+<section class="card"><div class="actions" style="justify-content:space-between"><h2>当前浏览器出口 IP</h2><button class="primary" id="run">开始检测</button></div><div class="stats"><div class="stat"><span class="label">公网 IP</span><b id="ip">—</b></div><div class="stat"><span class="label">国家 / 地区</span><b id="country">—</b></div><div class="stat"><span class="label">城市</span><b id="city">—</b></div></div><div class="result"><span>运营商 / ASN</span><span id="isp">—</span></div><div class="result"><span>组织 / 网络</span><span id="org">—</span></div><div class="result"><span>时区</span><span id="timezone">—</span></div></section>
+<section class="card"><h2>节点属性识别</h2><div class="result"><span>网络类型</span><span id="nettype" class="status">待检测</span></div><div class="result"><span>VPN</span><span id="f-vpn" class="status">待检测</span></div><div class="result"><span>代理 / 中继</span><span id="f-proxy" class="status">待检测</span></div><div class="result"><span>Tor</span><span id="f-tor" class="status">待检测</span></div><div class="result"><span>机房 / 云主机</span><span id="f-hosting" class="status">待检测</span></div><div class="result"><span>住宅代理</span><span id="f-resi" class="status">待检测</span></div><div class="result"><span>综合结论</span><span id="verdict" class="status">待检测</span></div><p class="muted" id="basis" style="font-size:12px">优先使用情报库布尔字段；主源不可用时按 ASN / 组织名关键词启发式推断，并在下方标注依据。数据库缺字段时显示“数据不足”，不会把“未发现”误报成“不是代理”。</p></section>
+<section class="card"><h2>OpenAI / Claude 连接检查</h2><div id="checks"><div class="result"><span>chatgpt.com HTTPS</span><span>未检测</span></div><div class="result"><span>auth.openai.com HTTPS</span><span>未检测</span></div><div class="result"><span>api.openai.com HTTPS</span><span>未检测</span></div><div class="result"><span>claude.ai HTTPS</span><span>未检测</span></div></div><small>每项探测两次，按“可连通 / 超时不可达 / 被拒拦截”分类；浏览器跨域限制下只能证明网络层可达，不代表账号有权限登录。</small></section>
+<section class="card"><h2>网络性能（浏览器 → 测速端点）</h2><div class="stats"><div class="stat"><span class="label">请求延迟</span><b id="latency">—</b></div><div class="stat"><span class="label">下载速度</span><b id="download">—</b></div><div class="stat"><span class="label">抖动估算</span><b id="jitter">—</b></div></div><div class="progress"><span id="bar"></span></div><small id="speednote">测速会使用多个不同大小的随机缓存请求；同时显示 Mbps 与 MB/s。</small></section>
+<section class="card"><h2>查询指定 IP</h2><p class="muted">只查询 IP 情报，不测试该 IP 的实际速度。</p><input id="lookup" placeholder="例如 1.1.1.1"><button id="lookupBtn">查询 IP</button><div id="lookupResult" class="muted" style="margin-top:10px"></div></section>
+<section class="card"><h2>检测边界</h2><div class="note">浏览器模式只检测当前浏览器真实走的出口。它不会自动读取 Windows 代理列表，也不会假装逐个切换节点。</div></section>
+</div></section>
+
+<section id="unlock" class="tabpane">
+  <div class="unlock-app">
+    <div class="unlock-top">
+      <div class="unlock-title">解锁测试</div>
+      <button class="unlock-btn-all" id="unlockTestAll">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        <span>测试全部</span>
+      </button>
+    </div>
+    <div class="unlock-grid" id="unlockGrid"></div>
+    <div class="unlock-footer">
+      说明：浏览器端通过多个支持跨域的 IP 情报源判断当前出口地区，并对各服务域名做真实连通性探测。受浏览器跨域与代理规则影响，网页通常只能测当前浏览器出口，不能像桌面代理客户端那样为每个服务显示不同节点地区；若某个域名连不上会显示“测试失败”，能连通但地区未知会显示“可连通”。
+    </div>
+  </div>
+</section>
+
+<section id="windows" class="tabpane"><div class="grid">
+<section class="card"><h2>Windows 节点检测连接</h2><p class="muted">V1.2 通过本机代理客户端（Clash Verge / Mihomo 内核）的控制 API 读取节点，并对每个真实代理节点分别发起延迟探测；不需要你把订阅链接上传到网页。</p><label class="label">控制器地址（Verge 默认 127.0.0.1:9097）</label><input id="controller" value="http://127.0.0.1:9097"><label class="label">API 密钥（没有则留空）</label><input id="secret" type="password" placeholder="Verge 外部控制 secret"><div class="actions"><button class="primary" id="connect">连接并读取节点</button><button id="scan" disabled>逐个测速</button></div><p class="muted" style="font-size:12px">查看位置：Verge「设置 → Clash 设置 / 外部控制」里的监听地址、端口和密钥；端口被占用时在这里改。控制器地址只允许本机回环（127.0.0.1 / localhost）。</p><div id="winStatus" class="muted" style="margin-top:12px">尚未连接。请先启动 Clash Verge，再填写上面的控制器地址与密钥；网页浏览器模式仍可正常使用。</div></section>
+<section class="card"><h2>Windows 模式说明</h2><div class="result"><span>节点来源</span><b>Clash Verge（Mihomo 内核）本机 API</b></div><div class="result"><span>逐节点检测</span><b>独立延迟探测</b></div><div class="result"><span>切换当前代理</span><b>不会主动切换</b></div><div class="result"><span>订阅凭据</span><b>不上传到网页</b></div><p class="note">注意：节点延迟探测不等于该节点的出口 IP、带宽和 VPN/Hosting 身份验证。V1.2 会把这些项目分开显示，缺少证据时标为“未检测 / 数据不足”。</p></section>
+<section class="card wide"><div class="actions" style="justify-content:space-between"><h2>节点检测结果</h2><button id="export" disabled>导出 CSV</button></div><div class="tablewrap"><table><thead><tr><th>节点名称</th><th>类型</th><th>延迟</th><th>状态</th><th>出口 IP</th><th>VPN / 机房标记</th></tr></thead><tbody id="nodes"><tr><td colspan="6" class="muted">连接本机 Clash Verge 后显示节点列表。</td></tr></tbody></table></div></section>
+</div></section>
+
+<footer>IP 情报由 ipregistry / ipwho.is / Cloudflare / country.is 等提供；主源不可用时自动切换并按 ASN 与组织名关键词启发式推断。浏览器测速端点使用 Cloudflare。第三方服务可能有跨域限制。Windows API 默认仅连接本机回环地址。不要公开分享含 API 密钥或订阅信息的截图。</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function nonce(){try{if(crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}return Math.random().toString(36).slice(2)+Date.now().toString(36)}
+function set(id,v){$(id).textContent=v??'—'}
+function row(name,status,detail=''){const cls=status==='可连通'?'ok':status==='被拒/拦截'?'bad':'warn';return `<div class="result"><span>${esc(name)}</span><span class="status ${cls}">${esc(status)}${detail?' · '+esc(detail):''}</span></div>`}
+async function fetchTimeout(url,opts={},timeout=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);try{return await fetch(url,{...opts,cache:'no-store',signal:c.signal})}finally{clearTimeout(t)}}
+/* ========== 浏览器检测 ========== */
+let lastGlobalInfo={ip:'',cc:'',country:''};
+const HOSTING_ASN=new Set([13335,16509,14618,15169,396982,8075,20940,14061,20473,16276,63949,24940,9009,49505,45102,37963,132203,31898,36351,53667,40676,62240,212238,136787,42831,8100,20454,199524,60068,29802,64267]);
+const HOSTING_WORDS=['hosting','host','server','datacenter','data center','cloud','colocation','dedicated','vps','cdn','leaseweb','choopa','vultr','digitalocean','linode','hetzner','ovh','contabo','oracle','amazon','google','microsoft','azure','aliyun','alibaba','tencent','huawei cloud','m247','datacamp','quadranet','psychz','buyvm','frantech','racknerd','interconn'];
+const VPN_WORDS=['vpn','proxy','private internet','nord','expressvpn','surfshark','cyberghost','ipvanish','purevpn','mullvad','proton','windscribe','tunnelbear','hide.me','astrill','strongvpn','ivacy','hotspot shield','zenmate','pia '];
+function heuristicType(org,isp,asn,domain){
+  const hay=((org||'')+' '+(isp||'')+' '+(domain||'')).toLowerCase();
+  const asnNum=Number(asn);
+  return {vpn:VPN_WORDS.some(w=>hay.includes(w))?true:null, hosting:HOSTING_ASN.has(asnNum)||HOSTING_WORDS.some(w=>hay.includes(w))?true:null};
+}
+function paint(id,text,cls){const el=$(id);el.textContent=text;el.className='status '+cls}
+function typeLabel(connType){const m={hosting:'机房 / 云服务器',isp:'运营商宽带',business:'企业网络',education:'教育网',government:'政府网络',military:'军事网络',organization:'机构网络'};return m[(connType||'').toLowerCase()]||(connType||'—')}
+function normalizeCC(v){
+  if(!v)return '';
+  const s=String(v).trim().toUpperCase();
+  if(/^[A-Z]{2}$/.test(s))return s;
+  const map={'中国':'CN','中国大陆':'CN','中国香港':'HK','香港':'HK','中国澳门':'MO','澳门':'MO','中国台湾':'TW','台湾':'TW','日本':'JP','美国':'US','新加坡':'SG','韩国':'KR','英国':'GB','德国':'DE','法国':'FR','加拿大':'CA','澳大利亚':'AU'};
+  if(map[v])return map[v];
+  for(const k of Object.keys(map)){if(String(v).includes(k))return map[k]}
+  return '';
+}
+async function ipregistry(ip){
+  const u='https://api.ipregistry.co/'+(ip?encodeURIComponent(ip):'')+'?key=tryout';
+  const r=await fetchTimeout(u,{},10000);
+  if(!r.ok)throw Error('ipregistry HTTP '+r.status);
+  return r.json();
+}
+async function ipwhois(ip){
+  const u='https://ipwho.is/'+(ip?encodeURIComponent(ip):'');
+  const r=await fetchTimeout(u,{},9000);
+  if(!r.ok)throw Error('ipwho.is HTTP '+r.status);
+  const d=await r.json();
+  if(!d.success)throw Error(d.message||'ipwho.is 查询失败');
+  return d;
+}
+async function getIP(){
+  try{
+    const d=await ipregistry();
+    const c=d.connection||{},co=d.company||{},s=d.security||{};
+    set('ip',d.ip);
+    set('country',(d.location?.country?.name||'—')+' ('+(d.location?.country?.code||'—')+')');
+    set('city',d.location?.city||'—');
+    set('isp',c.organization||'—');
+    set('org',[co.name||c.organization,c.asn?'AS'+c.asn:''].filter(Boolean).join(' / ')||'—');
+    set('timezone',d.location?.timezone?.id||'—');
+    lastGlobalInfo={ip:d.ip||'',cc:normalizeCC(d.location?.country?.code||d.location?.country?.name),country:d.location?.country?.name||''};
+    const mark=(v,id,goodWhenFalse=true)=>{if(v===true){paint(id,'检测到',goodWhenFalse?'bad':'warn')}else if(v===false){paint(id,'未检测到','ok')}else{paint(id,'数据不足','warn')}};
+    mark(s.is_vpn,'f-vpn');
+    mark(s.is_proxy||s.is_relay||s.is_residential_proxy,'f-proxy');
+    mark(s.is_tor||s.is_tor_exit,'f-tor');
+    mark(s.is_cloud_provider||(c.type||'').toLowerCase()==='hosting','f-hosting');
+    mark(s.is_residential_proxy,'f-resi');
+    const isProxy=!!(s.is_vpn||s.is_proxy||s.is_relay||s.is_tor||s.is_anonymous);
+    const isHost=!!(s.is_cloud_provider||(c.type||'').toLowerCase()==='hosting');
+    paint('nettype',typeLabel(c.type),'ok');
+    if(isProxy)paint('verdict','疑似代理 / VPN 出口','warn');
+    else if(isHost)paint('verdict','机房 / 云服务器 IP（非住宅）','warn');
+    else if((c.type||'').toLowerCase()==='business')paint('verdict','企业网络出口','ok');
+    else paint('verdict','住宅 / 普通宽带出口','ok');
+    set('basis','判定依据：情报库布尔字段与 connection.type，未使用关键词猜测。');
+    return d;
+  }catch(e){
+    const w=await ipwhois();
+    const c=w.connection||{},h=heuristicType(c.org,c.isp,c.asn,c.domain);
+    set('ip',w.ip);set('country',(w.country||'—')+' ('+(w.country_code||'—')+')');set('city',w.city||'—');
+    set('isp',c.isp||'—');set('org',[c.org,c.asn?'AS'+c.asn:''].filter(Boolean).join(' / ')||'—');
+    set('timezone',w.timezone?.id||'—');
+    lastGlobalInfo={ip:w.ip||'',cc:normalizeCC(w.country_code||w.country),country:w.country||''};
+    const markW=(v,id)=>{if(v===true)paint(id,'疑似（按 ASN/组织名推断）','warn');else paint(id,'未发现特征','ok')};
+    markW(h.vpn,'f-vpn');paint('f-proxy','数据不足','warn');paint('f-tor','数据不足','warn');markW(h.hosting,'f-hosting');paint('f-resi','数据不足','warn');
+    paint('nettype','情报库未提供','warn');
+    if(h.vpn)paint('verdict','疑似 VPN / 代理（启发式，非情报库确认）','warn');
+    else if(h.hosting)paint('verdict','疑似机房 / 云服务器（启发式）','warn');
+    else paint('verdict','未发现代理特征（启发式，仅供参考）','ok');
+    set('basis','判定依据：主情报源不可用，改用 ipwho.is 的组织名 / ASN 关键词规则推断，结论仅供参考。');
+    return {fallback:true,reason:e.message};
+  }
+}
+async function probeHost(host){
+  const url=`https://${host}/`;
+  const tries=[];
+  for(let i=0;i<2;i++){
+    const t=performance.now();
+    try{
+      await fetchTimeout(url,{mode:'no-cors',redirect:'follow'},6000);
+      tries.push({ok:true,ms:Math.round(performance.now()-t)});
+    }catch(e){
+      tries.push({ok:false,ms:Math.round(performance.now()-t),err:e.name==='AbortError'?'超时':(e.name||'拦截')});
+    }
+  }
+  const ok=tries.some(x=>x.ok);
+  const timeout=tries.some(x=>!x.ok&&x.err==='超时');
+  const detail=tries.map(x=>x.ok?x.ms+'ms':x.err).join(' / ');
+  if(ok)return {s:'可连通',d:detail+'（未校验账号权限）'};
+  if(timeout)return {s:'超时/不可达',d:detail};
+  return {s:'被拒/拦截',d:detail};
+}
+async function speedTest(){
+  const samples=[];
+  for(let i=0;i<4;i++){const t=performance.now();try{await fetchTimeout('https://www.cloudflare.com/cdn-cgi/trace?probe='+nonce(),{},6000);samples.push(performance.now()-t)}catch{}}
+  if(samples.length){const avg=samples.reduce((a,b)=>a+b,0)/samples.length;set('latency',Math.round(avg)+' ms');set('jitter',Math.round(Math.max(...samples)-Math.min(...samples))+' ms')}
+  else{set('latency','失败');set('jitter','—')}
+  const sizes=[2,4,6];let total=0,elapsed=0;
+  for(const mb of sizes){const t=performance.now();try{const r=await fetchTimeout(`https://speed.cloudflare.com/__down?bytes=${mb*1024*1024}&nonce=${nonce()}`,{},18000);if(!r.ok)continue;const buf=await r.arrayBuffer();total+=buf.byteLength;elapsed+=(performance.now()-t)/1000}catch{}}
+  if(total&&elapsed>0){const mbps=total*8/elapsed/1e6;set('download',`${mbps.toFixed(1)} Mbps / ${(mbps/8).toFixed(2)} MB/s`);$('bar').style.width=Math.min(100,mbps/500*100)+'%';set('speednote',`本次实际读取 ${(total/1048576).toFixed(1)} MB；多次采样合并估算。结果仅代表浏览器到测速服务器的链路。`)}
+  else{set('download','无法测量');set('speednote','测速端点不可用或浏览器拦截了请求；不显示虚构速度。')}
+}
+$('run').onclick=async()=>{
+  $('run').disabled=true;$('run').textContent='检测中…';
+  ['f-vpn','f-proxy','f-tor','f-hosting','f-resi','nettype','verdict'].forEach(x=>set(x,'—'));
+  try{await getIP()}catch(e){set('ip','查询失败');set('country',e.message);['city','isp','org','timezone'].forEach(x=>set(x,'—'))}
+  const hosts=['chatgpt.com','auth.openai.com','api.openai.com','claude.ai'];
+  const results=await Promise.all(hosts.map(probeHost));
+  const okCount=results.filter(r=>r.s==='可连通').length;
+  $('checks').innerHTML=hosts.map((h,i)=>row(h+' HTTPS',results[i].s,results[i].d)).join('')
+    +`<div class="result"><span>汇总</span><span class="status ${okCount===hosts.length?'ok':okCount?'warn':'bad'}">可连通 ${okCount} / ${hosts.length}</span></div>`;
+  await speedTest();
+  $('run').disabled=false;$('run').textContent='重新检测';
+};
+function validIp(ip){
+  const v4=/^(\d{1,3}\.){3}\d{1,3}$/.test(ip);
+  const v6=/^([0-9a-f]{1,4}:){2,7}[0-9a-f]{1,4}$/i.test(ip);
+  return v4||v6;
+}
+$('lookupBtn').onclick=async()=>{
+  const ip=$('lookup').value.trim();
+  if(!ip){set('lookupResult','请先输入 IP');return}
+  if(!validIp(ip)){set('lookupResult','格式不正确：请输入合法的 IPv4 或 IPv6 地址（例如 1.1.1.1）');return}
+  set('lookupResult','查询中…');
+  const f=v=>v===true?'是':v===false?'否':'未知';
+  try{
+    const d=await ipregistry(ip);
+    const c=d.connection||{},co=d.company||{},s=d.security||{};
+    $('lookupResult').innerHTML=`IP：${esc(d.ip)}<br>国家：${esc(d.location?.country?.name)}（${esc(d.location?.country?.code)}）<br>城市：${esc(d.location?.city)}<br>组织：${esc(co.name||c.organization)}<br>ASN：${esc(c.asn?'AS'+c.asn:'—')}<br>用途类型：${esc(typeLabel(c.type))}<br>VPN：${f(s.is_vpn)}；代理：${f(s.is_proxy||s.is_relay)}；Tor：${f(s.is_tor)}；机房：${f(s.is_cloud_provider)}；住宅代理：${f(s.is_residential_proxy)}`;
+  }catch(e){
+    try{
+      const w=await ipwhois(ip);const c=w.connection||{},sec=w.security||{},h=heuristicType(c.org,c.isp,c.asn,c.domain);
+      $('lookupResult').innerHTML=`（主情报源不可用，改用 ipwho.is）<br>IP：${esc(w.ip)}<br>国家：${esc(w.country)}（${esc(w.country_code)}）<br>城市：${esc(w.city)}<br>运营商：${esc(c.isp)}<br>组织：${esc(c.org)}<br>ASN：${esc(c.asn)}<br>VPN：${f(sec.vpn)}；Proxy：${f(sec.proxy)}；Tor：${f(sec.tor)}；Hosting：${f(sec.hosting)}<br>启发式：VPN ${h.vpn?'疑似':'未发现'}；机房 ${h.hosting?'疑似':'未发现'}`;
+    }catch(e2){set('lookupResult','查询失败：'+e2.message)}
+  }
+};
+$('lookup').addEventListener('keydown',e=>{if(e.key==='Enter')$('lookupBtn').click()});
+
+/* ========== 解锁测试 ========== */
+const UNLOCK_SERVICES=[
+  {id:'bili_cn',name:'哔哩哔哩大陆',url:'https://www.bilibili.com/',kind:'bili_cn'},
+  {id:'bili_ov',name:'哔哩哔哩港澳台',url:'https://www.bilibili.com/',kind:'bili_ov'},
+  {id:'bahamut',name:'Bahamut Anime',url:'https://ani.gamer.com.tw/',kind:'bahamut'},
+  {id:'chatgpt',name:'ChatGPT Web',url:'https://chatgpt.com/',kind:'global'},
+  {id:'claude',name:'Claude',url:'https://claude.ai/',kind:'global'},
+  {id:'disney',name:'Disney+',url:'https://www.disneyplus.com/',kind:'global'},
+  {id:'gemini',name:'Gemini',url:'https://gemini.google.com/',kind:'global'},
+  {id:'muse',name:'Muse AI',url:'https://www.museai.com/',kind:'global',noRegion:true},
+  {id:'netflix',name:'Netflix',url:'https://www.netflix.com/',kind:'global'},
+  {id:'prime',name:'Prime Video',url:'https://www.primevideo.com/',kind:'global'},
+  {id:'spotify',name:'Spotify',url:'https://open.spotify.com/',kind:'global'},
+  {id:'tiktok',name:'TikTok',url:'https://www.tiktok.com/',kind:'global'},
+  {id:'ytpremium',name:'YouTube Premium',url:'https://www.youtube.com/premium',kind:'global'}
+];
+const UNLOCK_BLOCKED=new Set(['CN','HK','MO','RU','IR','KP','SY','CU','BY']);
+const UNLOCK_BLOCKED_TIKTOK=new Set(['CN','HK','MO','RU','IR','KP','SY','CU']);
+const unlockState={cc:'',results:{},started:false};
+const $unlockGrid=$('unlockGrid'),$unlockTestAll=$('unlockTestAll');
+
+function nowStr(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`}
+
+function firstValid(promises){
+  return new Promise((resolve,reject)=>{
+    let pending=promises.length,done=false;
+    if(!pending)return reject(new Error('no sources'));
+    promises.forEach(p=>{
+      Promise.resolve(p).then(v=>{
+        if(done)return;
+        if(v&&v.cc){done=true;resolve(v);return}
+        pending--;
+        if(pending===0)reject(new Error('no valid'));
+      }).catch(()=>{
+        if(done)return;
+        pending--;
+        if(pending===0)reject(new Error('all failed'));
+      });
+    });
+  });
+}
+async function getUnlockGlobalInfo(){
+  if(lastGlobalInfo&&lastGlobalInfo.cc)return lastGlobalInfo;
+  const sources=[
+    async()=>{const r=await fetchTimeout('https://speed.cloudflare.com/meta',{},5500);if(!r.ok)throw 0;const d=await r.json();return{ip:d.clientIp||'',cc:normalizeCC(d.country),country:d.country||''}},
+    async()=>{const r=await fetchTimeout('https://api.country.is/',{},5500);if(!r.ok)throw 0;const d=await r.json();return{ip:d.ip||'',cc:normalizeCC(d.country),country:d.country||''}},
+    async()=>{const r=await fetchTimeout('https://ipwho.is/',{},5500);if(!r.ok)throw 0;const d=await r.json();if(!d.success)throw 0;return{ip:d.ip||'',cc:normalizeCC(d.country_code||d.country),country:d.country||''}},
+    async()=>{const r=await fetchTimeout('https://ipapi.co/json/',{},5500);if(!r.ok)throw 0;const d=await r.json();return{ip:d.ip||'',cc:normalizeCC(d.country_code||d.country_name),country:d.country_name||''}}
+  ];
+  try{const info=await firstValid(sources.map(fn=>fn()));lastGlobalInfo=info;return info}catch{return{ip:'',cc:'',country:''}}
+}
+async function unlockProbeReachable(url){
+  for(let i=0;i<2;i++){
+    try{await fetchTimeout(url,{mode:'no-cors',redirect:'follow'},9000);return true}catch{if(i===1)return false}
+  }
+  return false;
+}
+function unlockRegionLabel(cc,svc){
+  if(!cc||svc.noRegion)return '';
+  if(svc.id==='gemini'&&cc==='JP')return 'JPN';
+  return cc;
+}
+function unlockDecide(svc,cc,reachable){
+  if(!reachable)return{status:'fail',text:'测试失败',cc:''};
+  if(!cc){
+    if(svc.kind==='bili_cn'||svc.kind==='bili_ov'||svc.kind==='bahamut')return{status:'fail',text:'地区未知',cc:''};
+    return{status:'ok',text:'可连通',cc:''};
+  }
+  if(svc.kind==='bili_cn')return cc==='CN'?{status:'ok',text:'支持',cc}:{status:'no',text:'不支持',cc:''};
+  if(svc.kind==='bili_ov')return ['HK','MO','TW'].includes(cc)?{status:'ok',text:'支持',cc}:{status:'no',text:'不支持',cc:''};
+  if(svc.kind==='bahamut')return ['TW','HK','MO'].includes(cc)?{status:'ok',text:'支持',cc}:{status:'no',text:'不支持',cc:''};
+  if(svc.id==='tiktok')return UNLOCK_BLOCKED_TIKTOK.has(cc)?{status:'no',text:'不支持',cc:''}:{status:'ok',text:'支持',cc};
+  if(UNLOCK_BLOCKED.has(cc))return{status:'no',text:'不支持',cc:''};
+  return{status:'ok',text:'支持',cc};
+}
+function unlockBadgeHtml(res){
+  if(!res)return `<span class="unlock-badge idle"><span class="u-ico">…</span>待测试</span>`;
+  if(res.testing)return `<span class="unlock-badge testing"><span class="u-ico">↻</span>测试中…</span>`;
+  const cls=res.status==='ok'?'ok':res.status==='no'?'no':'fail';
+  const icon=res.status==='ok'?'✓':res.status==='no'?'✕':'?';
+  return `<span class="unlock-badge ${cls}"><span class="u-ico">${icon}</span>${esc(res.text)}</span>`;
+}
+function unlockCardHtml(svc){
+  const r=unlockState.results[svc.id];
+  const showRegion=r&&!r.testing&&r.status==='ok'&&r.cc&&!svc.noRegion;
+  const regionHtml=showRegion?`<span class="unlock-region"><span class="unlock-region-dot"></span>${esc(unlockRegionLabel(r.cc,svc))}</span>`:'';
+  return `<section class="unlock-card" data-uid="${esc(svc.id)}">
+    <div class="unlock-card-head">
+      <div class="unlock-card-name" title="${esc(svc.name)}">${esc(svc.name)}</div>
+      <button class="unlock-icon-btn ${r&&r.testing?'loading':''}" data-urefresh="${esc(svc.id)}" ${r&&r.testing?'disabled':''} aria-label="刷新 ${esc(svc.name)}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+      </button>
+    </div>
+    <div class="unlock-status-row">${unlockBadgeHtml(r)}${regionHtml}</div>
+    <hr class="unlock-sep">
+    <div class="unlock-time">${esc(r&&r.time?r.time:'')}</div>
+  </section>`;
+}
+function renderUnlockAll(){$unlockGrid.innerHTML=UNLOCK_SERVICES.map(unlockCardHtml).join('');bindUnlockButtons()}
+function updateUnlockCard(svcId){
+  const svc=UNLOCK_SERVICES.find(s=>s.id===svcId);
+  const el=$unlockGrid.querySelector(`.unlock-card[data-uid="${svcId}"]`);
+  if(!el||!svc)return;
+  el.outerHTML=unlockCardHtml(svc);
+  bindUnlockButtons();
+}
+function bindUnlockButtons(){
+  $unlockGrid.querySelectorAll('[data-urefresh]').forEach(btn=>{
+    btn.onclick=()=>runOneUnlock(btn.getAttribute('data-urefresh'));
+  });
+}
+async function runOneUnlock(svcId){
+  const svc=UNLOCK_SERVICES.find(s=>s.id===svcId);
+  if(!svc)return;
+  unlockState.results[svcId]={testing:true,time:nowStr(),status:'',text:'测试中…'};
+  updateUnlockCard(svcId);
+  if(!unlockState.cc){
+    const info=await getUnlockGlobalInfo();
+    if(info.cc)unlockState.cc=info.cc;
+  }
+  const reachable=await unlockProbeReachable(svc.url);
+  const decided=unlockDecide(svc,unlockState.cc,reachable);
+  unlockState.results[svcId]={testing:false,status:decided.status,text:decided.text,cc:decided.cc||'',time:nowStr()};
+  updateUnlockCard(svcId);
+}
+async function runAllUnlock(){
+  $unlockTestAll.disabled=true;$unlockTestAll.classList.add('loading');
+  UNLOCK_SERVICES.forEach(svc=>{unlockState.results[svc.id]={testing:true,time:nowStr(),status:'',text:'测试中…'}});
+  renderUnlockAll();
+  const info=await getUnlockGlobalInfo();
+  unlockState.cc=info.cc;
+  const queue=UNLOCK_SERVICES.slice();
+  const workers=Array.from({length:2},async()=>{
+    while(queue.length){const svc=queue.shift();if(svc)await runOneUnlock(svc.id)}
+  });
+  await Promise.all(workers);
+  $unlockTestAll.disabled=false;$unlockTestAll.classList.remove('loading');
+}
+$unlockTestAll.onclick=runAllUnlock;
+UNLOCK_SERVICES.forEach(svc=>{unlockState.results[svc.id]={testing:false,status:'idle',text:'待测试',time:''}});
+renderUnlockAll();
+
+/* ========== Windows 节点检测 ========== */
+let nodeRows=[];
+function apiHeaders(){const s=$('secret').value.trim();return s?{'Authorization':'Bearer '+s}:{}}
+function apiBase(){return $('controller').value.trim().replace(/\/$/,'')}
+async function api(path,opts={}){
+  const base=apiBase();
+  if(!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(base))throw Error('控制器地址只允许本机回环地址（127.0.0.1 / localhost）');
+  const r=await fetchTimeout(base+path,{...opts,headers:{...apiHeaders(),...(opts.headers||{})}},10000);
+  if(!r.ok)throw Error('本机 API HTTP '+r.status+'；请检查控制器地址、密钥和 CORS 设置');
+  return r.json();
+}
+$('connect').onclick=async()=>{
+  $('connect').disabled=true;set('winStatus','正在连接本机控制器…');
+  try{
+    const d=await api('/proxies');
+    const all=Object.entries(d.proxies||{});
+    nodeRows=all.filter(([n,p])=>!['DIRECT','REJECT','PASS','COMPATIBLE'].includes((p.type||'').toUpperCase())&&!['Selector','URLTest','Fallback','LoadBalance','Relay'].includes(p.type));
+    $('nodes').innerHTML=nodeRows.map(([n,p])=>`<tr><td>${esc(n)}</td><td>${esc(p.type)}</td><td>待测</td><td>待测</td><td>未检测</td><td>数据不足</td></tr>`).join('')||'<tr><td colspan="6">未找到可测试的代理节点。</td></tr>';
+    set('winStatus',`已读取 ${nodeRows.length} 个代理节点。点击“逐个测速”开始检测。`);
+    $('scan').disabled=!nodeRows.length;$('export').disabled=!nodeRows.length;
+  }catch(e){set('winStatus','连接失败：'+e.message+'。请确认 Clash Verge 已启动，外部控制监听地址 / 端口 / 密钥填写正确，并允许浏览器跨域访问本机 API。')}
+  finally{$('connect').disabled=false}
+};
+$('scan').onclick=async()=>{
+  $('scan').disabled=true;const out=[];
+  for(let i=0;i<nodeRows.length;i++){
+    const [name,p]=nodeRows[i];
+    set('winStatus',`正在检测 ${i+1}/${nodeRows.length}：${name}`);
+    let delay='失败',state='失败';
+    try{
+      const u='/proxies/'+encodeURIComponent(name)+'/delay?url='+encodeURIComponent('https://www.gstatic.com/generate_204')+'&timeout=8000';
+      const d=await api(u);
+      delay=Number.isFinite(d.delay)?d.delay+' ms':'未返回延迟';
+      state=Number.isFinite(d.delay)?'可连接':'未成功';
+    }catch(e){state='失败 / 超时';delay='—'}
+    out.push({name,type:p.type,delay,state});
+    $('nodes').innerHTML=out.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.type)}</td><td>${esc(x.delay)}</td><td class="${x.state==='可连接'?'ok':'warn'}">${esc(x.state)}</td><td>未检测</td><td>需独立 IP 情报</td></tr>`).join('')
+      +nodeRows.slice(i+1).map(([n,p])=>`<tr><td>${esc(n)}</td><td>${esc(p.type)}</td><td>排队中</td><td>待测</td><td>未检测</td><td>数据不足</td></tr>`).join('');
+  }
+  set('winStatus',`完成：已逐个探测 ${out.length} 个节点。此结果是节点延迟/可连接性，不代表出口 IP 或带宽。`);
+  $('scan').disabled=false;window.lastNodeResults=out;
+};
+$('export').onclick=()=>{
+  const rows=window.lastNodeResults||[];if(!rows.length)return;
+  const csvCell=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const csv=['节点名称,类型,延迟,状态,出口IP,VPN/Hosting标记',...rows.map(x=>[x.name,x.type,x.delay,x.state,'未检测','数据不足'].map(csvCell).join(','))].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='codex-node-checker-v1.2.csv';a.click();URL.revokeObjectURL(a.href);
+};
+
+/* ========== 标签切换 ========== */
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.tabpane').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));
+  if(b.dataset.tab==='unlock'&&!unlockState.started){
+    unlockState.started=true;
+    runAllUnlock();
+  }
+});
+</script></body></html>
